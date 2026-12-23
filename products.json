@@ -1,12 +1,5 @@
 [
  {
-  "name": "Sample Perfume 2",
-  "price": 2000,
-  "size": "100 ml",
-  "desc": "Ye sirf misaal hai.",
-  "image": ""
- },
- {
   "name": "Walid",
   "price": 2500,
   "size": "50ml",
