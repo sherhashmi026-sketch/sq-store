@@ -1,4 +1,23 @@
 [
- {"name":"Sample Perfume 1","price":1500,"size":"50 ml","desc":"Admin panel se naam, price aur photo badlein.","image":""},
- {"name":"Sample Perfume 2","price":2000,"size":"100 ml","desc":"Ye sirf misaal hai.","image":""}
+ {
+  "name": "Sample Perfume 1",
+  "price": 1500,
+  "size": "50 ml",
+  "desc": "Admin panel se naam, price aur photo badlein.",
+  "image": ""
+ },
+ {
+  "name": "Sample Perfume 2",
+  "price": 2000,
+  "size": "100 ml",
+  "desc": "Ye sirf misaal hai.",
+  "image": ""
+ },
+ {
+  "name": "Walid",
+  "price": 2500,
+  "size": "50ml",
+  "desc": "Best Fragrance",
+  "image": "images/1798017576985.jpg"
+ }
 ]
