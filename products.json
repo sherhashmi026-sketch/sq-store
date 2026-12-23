@@ -40,5 +40,12 @@
   "size": "50ml",
   "desc": "Signature perfume",
   "image": "images/1798017970566.jpg"
+ },
+ {
+  "name": "Shahi",
+  "price": 3000,
+  "size": "50ml",
+  "desc": "Scarcity",
+  "image": "images/1798018040283.jpg"
  }
 ]
