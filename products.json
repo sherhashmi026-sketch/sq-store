@@ -26,5 +26,12 @@
   "size": "50ml",
   "desc": "Roses and flowers",
   "image": "images/1798017834867.jpg"
+ },
+ {
+  "name": "Mohra",
+  "price": 2500,
+  "size": "50ml",
+  "desc": "eaudeparfum",
+  "image": "images/1798017897300.jpg"
  }
 ]
