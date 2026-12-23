@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQ Store - Perfumes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f3eff5;color:#2b1533}
+header{background:#2b1533;color:#f6e7c8;text-align:center;padding:48px 16px}
+h1,h2{font-family:'Bodoni Moda',Georgia,serif;margin:0}h1{font-size:3rem}
+main{max-width:1000px;margin:auto;padding:24px 16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+article{background:#fff;border-radius:120px 120px 12px 12px;overflow:hidden;display:flex;flex-direction:column;text-align:center;padding-bottom:16px}
+.pic{aspect-ratio:1;background:#e6dcea;display:grid;place-items:center;font-size:4rem}.pic img{width:100%;height:100%;object-fit:cover}
+h2{font-size:1.3rem;margin-top:12px}article p{margin:6px 14px}.price{font-weight:700}
+a.wa{margin:auto 16px 0;background:#137a43;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-weight:600}
+footer{text-align:center;padding:24px}
+</style></head><body>
+<header><img id="logo" alt="" hidden style="max-height:90px;max-width:100%"><h1 id="name">SQ Store</h1><p id="tagline"></p></header>
+<main id="list">Loading...</main>
+<footer id="footer"></footer>
+<script>
+const list=document.getElementById("list");
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+const get=f=>fetch(f+"?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
+Promise.all([get("products.json"),get("site.json")]).then(([items,site])=>{
+  document.title=site.name;["name","tagline","footer"].forEach(k=>document.getElementById(k).textContent=site[k]);
+  if(site.logo){const l=document.getElementById("logo");l.src=site.logo;l.hidden=false}
+  if(site.banner)document.querySelector("header").style.background='linear-gradient(#0008,#0008),url("'+encodeURI(site.banner)+'") center/cover';
+  list.textContent=items.length?"":site.empty;
+  items.forEach(p=>{
+    const card=el("article"),pic=el("div","","pic");
+    if(p.image){const i=el("img");i.src=p.image;i.alt=p.name;pic.appendChild(i)}else pic.textContent="🧴";
+    const a=el("a",site.button,"wa");
+    a.href="https://wa.me/"+site.number+"?text="+encodeURIComponent(site.message+" "+p.name+" ("+p.size+"), Rs "+p.price);
+    a.target="_blank";a.rel="noopener";
+    card.append(pic,el("h2",p.name),el("p",p.size),el("p",p.desc),el("p","Rs "+p.price,"price"),a);
+    list.appendChild(card);
+  });
+}).catch(()=>list.textContent="Products load nahi huye. Page refresh karein.");
+</script></body></html>

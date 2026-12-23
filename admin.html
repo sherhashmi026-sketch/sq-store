@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SQ Store Admin</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:auto;padding:16px;background:#f3eff5;color:#2b1533}
+input,button{font:inherit;width:100%;padding:10px;margin:4px 0;border:1px solid #bfaec6;border-radius:8px}
+button{background:#2b1533;color:#fff;cursor:pointer}.row{display:flex;gap:8px;align-items:center;background:#fff;padding:8px;margin:6px 0;border-radius:8px}.row span{flex:1}.row button{width:auto}
+#msg{font-weight:600}
+</style></head><body>
+<h1>SQ Store Admin</h1>
+<input id="user" placeholder="GitHub username"><input id="repo" placeholder="Repository name"><input id="token" type="password" placeholder="GitHub token">
+<button id="login">Login</button><p id="msg"></p>
+<div id="panel" hidden>
+<h2>Website ka text aur pics</h2>
+<label>Store ka naam<input id="s_name"></label><label>Heading ke neeche text<input id="s_tagline"></label><label>Neeche (footer) text<input id="s_footer"></label><label>Button ka text<input id="s_button"></label><label>WhatsApp message<input id="s_message"></label><label>WhatsApp number (92 se shuru)<input id="s_number"></label><label>Koi product na ho to text<input id="s_empty"></label>
+<label>Logo<input id="s_logo" type="file" accept="image/*"></label><label><input id="x_logo" type="checkbox" style="width:auto"> Logo hata dein</label><br>
+<label>Banner photo<input id="s_banner" type="file" accept="image/*"></label><label><input id="x_banner" type="checkbox" style="width:auto"> Banner hata dein</label>
+<button id="saveSite">Save website</button>
+<h2>Product add / edit</h2>
+<input id="name" placeholder="Perfume ka naam"><input id="price" type="number" placeholder="Price (Rs)"><input id="size" placeholder="Size (50 ml)"><input id="desc" placeholder="Choti si detail">
+<label>Bottle ki photo<input id="photo" type="file" accept="image/*"></label>
+<button id="save">Save product</button><div id="items"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let items=[],sha="",edit=-1,busy=false,site={},siteSha="";
+const TEXT=["name","tagline","footer","button","message","number","empty"];
+async function upload(f){
+  const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
+  const path="images/"+Date.now()+"."+(f.name.split(".").pop()||"jpg").toLowerCase();
+  await api(path,{message:"Add photo",content:data});return path;
+}
+async function api(path,body){
+  const r=await fetch("https://api.github.com/repos/"+$("user").value.trim()+"/"+$("repo").value.trim()+"/contents/"+path,{method:body?"PUT":"GET",cache:"no-store",headers:{Authorization:"Bearer "+$("token").value.trim(),Accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function load(){const f=await api("products.json");sha=f.sha;items=JSON.parse(dec(f.content));draw();
+  const s=await api("site.json");siteSha=s.sha;site=JSON.parse(dec(s.content));TEXT.forEach(k=>$("s_"+k).value=site[k])}
+async function commit(next){const r=await api("products.json",{message:"Update products",content:enc(JSON.stringify(next,null,1)),sha});sha=r.content.sha;items=next;draw()}
+function draw(){
+  $("items").textContent="";
+  items.forEach((p,i)=>{
+    const d=document.createElement("div");d.className="row";
+    const s=document.createElement("span");s.textContent=p.name+" - Rs "+p.price;d.appendChild(s);
+    const b=(t,fn)=>{const x=document.createElement("button");x.textContent=t;x.onclick=fn;d.appendChild(x)};
+    b("Edit",()=>{edit=i;["name","price","size","desc"].forEach(k=>$(k).value=p[k]);scrollTo(0,0)});
+    b("Delete",()=>{if(confirm(p.name+" delete karein?"))run(async()=>{await commit(items.filter((_,n)=>n!==i));edit=-1})});
+    $("items").appendChild(d);
+  });
+}
+async function run(fn){
+  if(busy)return;busy=true;$("msg").textContent="Intezar karein...";
+  try{await fn();$("msg").textContent="Ho gaya. Website par 1-2 minute mein nazar aayega."}
+  catch(e){$("msg").textContent="Masla aaya ("+e.message+"). Username, repo aur token check karein, ya dobara Login karein."}
+  busy=false;
+}
+$("login").onclick=()=>run(async()=>{await load();$("panel").hidden=false});
+$("saveSite").onclick=()=>run(async()=>{
+  const next={...site};TEXT.forEach(k=>next[k]=$("s_"+k).value.trim());next.number=next.number.replace(/\D/g,"").replace(/^0/,"92");
+  for(const k of ["logo","banner"]){const f=$("s_"+k).files[0];if($("x_"+k).checked)next[k]="";else if(f)next[k]=await upload(f)}
+  const r=await api("site.json",{message:"Update website",content:enc(JSON.stringify(next,null,1)),sha:siteSha});siteSha=r.content.sha;site=next;
+  ["logo","banner"].forEach(k=>{$("s_"+k).value="";$("x_"+k).checked=false});$("s_number").value=next.number;
+});
+$("save").onclick=()=>run(async()=>{
+  const p={name:$("name").value.trim(),price:Number($("price").value),size:$("size").value.trim(),desc:$("desc").value.trim(),image:edit>-1?items[edit].image:""};
+  if(!p.name||!p.price)throw new Error("naam aur price likhein");
+  const f=$("photo").files[0];
+  if(f){
+    p.image=await upload(f);
+  }
+  const next=[...items];if(edit>-1)next[edit]=p;else next.push(p);
+  await commit(next);edit=-1;["name","price","size","desc","photo"].forEach(k=>$(k).value="");
+});
+</script></body></html>
